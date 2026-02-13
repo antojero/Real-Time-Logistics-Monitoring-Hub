@@ -1,0 +1,16 @@
+# General
+.DS_Store
+.idea/
+.vscode/
+
+# Backend
+backend/.env
+backend/server
+backend/bin/
+backend/vendor/
+backend/*.log
+
+# Frontend (handled by its own .gitignore largely, but good to have)
+frontend/node_modules/
+frontend/dist/
+frontend/*.local

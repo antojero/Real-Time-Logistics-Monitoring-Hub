@@ -1,0 +1,247 @@
+{
+    "nodes": [
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "minutes",
+                            "minutes": 5
+                        }
+                    ]
+                }
+            },
+            "id": "1",
+            "name": "Every 5 Minutes",
+            "type": "n8n-nodes-base.scheduleTrigger",
+            "typeVersion": 1,
+            "position": [
+                460,
+                240
+            ]
+        },
+        {
+            "parameters": {
+                "url": "http://food_frontend:80",
+                "options": {
+                    "response": {
+                        "response": {
+                            "fullResponse": true
+                        }
+                    }
+                }
+            },
+            "id": "2",
+            "name": "Check Website",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.1,
+            "position": [
+                680,
+                240
+            ],
+            "onError": "continueRegularOutput"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "number": [
+                        {
+                            "value1": "={{ $json.statusCode }}",
+                            "operation": "notEqual",
+                            "value2": 200
+                        }
+                    ]
+                }
+            },
+            "id": "3",
+            "name": "Is Down?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                900,
+                240
+            ]
+        },
+        {
+            "parameters": {
+                "fromEmail": "antonyjerons2014@gmail.com",
+                "toEmail": "antonyjerons2014@gmail.com",
+                "subject": "🚨 Website Down Alert",
+                "text": "The Food Order Website is not responding (Status: {{ $json.statusCode }}). Please check immediately.",
+                "options": {}
+            },
+            "id": "4",
+            "name": "Send Email Alert",
+            "type": "n8n-nodes-base.emailSend",
+            "typeVersion": 2,
+            "position": [
+                1120,
+                140
+            ],
+            "credentials": {
+                "smtp": {
+                    "id": "gmail_creds",
+                    "name": "Gmail Account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "amount": 5,
+                "unit": "minutes"
+            },
+            "id": "5",
+            "name": "Wait 5 Mins",
+            "type": "n8n-nodes-base.wait",
+            "typeVersion": 1,
+            "position": [
+                1340,
+                140
+            ]
+        },
+        {
+            "parameters": {
+                "url": "http://food_frontend:80",
+                "options": {
+                    "response": {
+                        "response": {
+                            "fullResponse": true
+                        }
+                    }
+                }
+            },
+            "id": "6",
+            "name": "Check Website Again",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.1,
+            "position": [
+                1560,
+                140
+            ],
+            "onError": "continueRegularOutput"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "number": [
+                        {
+                            "value1": "={{ $json.statusCode }}",
+                            "operation": "notEqual",
+                            "value2": 200
+                        }
+                    ]
+                }
+            },
+            "id": "7",
+            "name": "Still Down?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                1780,
+                140
+            ]
+        },
+        {
+            "parameters": {
+                "chatId": "1191154957",
+                "text": "⚠️ *ESCALATION*: Website is still down after 5 minutes!\nImmediate action required.",
+                "additionalFields": {
+                    "parse_mode": "Markdown"
+                }
+            },
+            "id": "8",
+            "name": "Send Telegram Escalation",
+            "type": "n8n-nodes-base.telegram",
+            "typeVersion": 1,
+            "position": [
+                2000,
+                40
+            ],
+            "credentials": {
+                "telegramApi": {
+                    "id": "telegram_creds",
+                    "name": "Telegram Account"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Every 1 Minute": {
+            "main": [
+                [
+                    {
+                        "node": "Check Website",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Check Website": {
+            "main": [
+                [
+                    {
+                        "node": "Is Down?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Is Down?": {
+            "main": [
+                [
+                    {
+                        "node": "Send Email Alert",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Send Email Alert": {
+            "main": [
+                [
+                    {
+                        "node": "Wait 5 Mins",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Wait 5 Mins": {
+            "main": [
+                [
+                    {
+                        "node": "Check Website Again",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Check Website Again": {
+            "main": [
+                [
+                    {
+                        "node": "Still Down?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Still Down?": {
+            "main": [
+                [
+                    {
+                        "node": "Send Telegram Escalation",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}
